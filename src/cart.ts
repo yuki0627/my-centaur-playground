@@ -1,5 +1,6 @@
 import { type Coupon, discountYen } from "./coupon.js";
 import { allocateDiscountYen } from "./discount-allocation.js";
+import { assertValidQuantity } from "./quantity.js";
 import {
   type TaxRate,
   TAX_RATE_PERCENT,
@@ -19,9 +20,7 @@ export type CartItem = {
 export function subtotal(items: readonly CartItem[]): number {
   let sum = 0;
   for (const { unitPriceYen, quantity } of items) {
-    if (quantity <= 0) {
-      throw new Error("数量は0より大きくしてください");
-    }
+    assertValidQuantity(quantity);
     if (unitPriceYen < 0) {
       throw new Error("単価は0円以上にしてください");
     }
