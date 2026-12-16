@@ -46,3 +46,35 @@ test("単価が負の商品はエラーになる", () => {
   expect(() => subtotal([{ name: "りんご", unitPriceYen: -1, quantity: 1 }]))
     .toThrow("単価は0円以上にしてください");
 });
+
+test("定率クーポンは消費税の前に小計から引く", () => {
+  const items = [{ name: "本", unitPriceYen: 1000, quantity: 1 }];
+
+  expect(total(items, 10, { kind: "percent", ratePercent: 10 })).toBe(990);
+});
+
+test("定額クーポンは消費税の前に小計から引く", () => {
+  const items = [{ name: "本", unitPriceYen: 1000, quantity: 1 }];
+
+  expect(total(items, 10, { kind: "fixed", amountYen: 300 })).toBe(770);
+});
+
+test("割引後の課税対象額にかかる消費税も1円未満を切り捨てる", () => {
+  const items = [{ name: "ペン", unitPriceYen: 219, quantity: 1 }];
+
+  // 219 - 10 = 209、税 8% は 16.72 → 16
+  expect(total(items, 8, { kind: "fixed", amountYen: 10 })).toBe(225);
+});
+
+test("クーポンが小計を超えると税込合計は0円になる", () => {
+  const items = [{ name: "あめ", unitPriceYen: 100, quantity: 5 }];
+
+  expect(total(items, 10, { kind: "fixed", amountYen: 1000 })).toBe(0);
+});
+
+test("おかしなクーポンを渡すと税込合計の計算もエラーになる", () => {
+  const items = [{ name: "あめ", unitPriceYen: 100, quantity: 1 }];
+
+  expect(() => total(items, 10, { kind: "percent", ratePercent: 0 }))
+    .toThrow("定率クーポンは1から100までの整数にしてください");
+});
