@@ -78,3 +78,10 @@ test("おかしなクーポンを渡すと税込合計の計算もエラーに�
   expect(() => total(items, 10, { kind: "percent", ratePercent: 0 }))
     .toThrow("定率クーポンは1から100までの整数にしてください");
 });
+
+test("クーポンを渡さないときは割引の確認を通らず、これまでどおり計算する", () => {
+  // 単価が小数でもクーポンなしならエラーにしない（クーポン追加前と同じ動き）
+  const items = [{ name: "量り売り", unitPriceYen: 99.5, quantity: 1 }];
+
+  expect(total(items, 10)).toBe(108.5);
+});
