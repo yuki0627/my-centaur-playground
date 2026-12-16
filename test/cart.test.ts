@@ -9,6 +9,8 @@ import {
   total,
 } from "../src/index.js";
 
+const QUANTITY_ERROR = "数量は1から99までの整数にしてください";
+
 test("空のかごは小計も税込合計も0円になる", () => {
   expect(subtotal([])).toBe(0);
   expect(total([])).toBe(0);
@@ -40,14 +42,17 @@ test("単価が0円の商品も小計に含められる", () => {
   expect(subtotal([{ name: "試供品", unitPriceYen: 0, quantity: 2 }])).toBe(0);
 });
 
-test("数量が0の商品はエラーになる", () => {
-  expect(() => subtotal([{ name: "りんご", unitPriceYen: 120, quantity: 0 }]))
-    .toThrow("数量は0より大きくしてください");
+test("数量が上限の99の商品は小計に含められる", () => {
+  expect(subtotal([{ name: "りんご", unitPriceYen: 120, quantity: 99 }])).toBe(11880);
 });
 
-test("数量が負の商品はエラーになる", () => {
-  expect(() => subtotal([{ name: "りんご", unitPriceYen: 120, quantity: -1 }]))
-    .toThrow("数量は0より大きくしてください");
+test.each([0, -1, 100, 1.5])("数量が %s の商品は、小計でも税込合計でもエラーになる", (quantity) => {
+  const items = [
+    { name: "みかん", unitPriceYen: 80, quantity: 1 },
+    { name: "りんご", unitPriceYen: 120, quantity },
+  ];
+  expect(() => subtotal(items)).toThrow(QUANTITY_ERROR);
+  expect(() => total(items)).toThrow(QUANTITY_ERROR);
 });
 
 test("単価が負の商品はエラーになる", () => {
@@ -220,5 +225,5 @@ test("おかしな商品が複数あるときは、税率に関係なくかご�
     { name: "本", unitPriceYen: -1, quantity: 1 },
   ];
 
-  expect(() => total(items)).toThrow("数量は0より大きくしてください");
+  expect(() => total(items)).toThrow(QUANTITY_ERROR);
 });
