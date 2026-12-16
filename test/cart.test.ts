@@ -1,6 +1,13 @@
 import { expect, test } from "vitest";
-import type { CartItem } from "../src/cart.js";
-import { type Coupon, discountYen, subtotal, type TaxRate, taxYen, total } from "../src/index.js";
+import {
+  type CartItem,
+  type Coupon,
+  discountYen,
+  subtotal,
+  type TaxRate,
+  taxYen,
+  total,
+} from "../src/index.js";
 
 test("空のかごは小計も税込合計も0円になる", () => {
   expect(subtotal([])).toBe(0);
@@ -205,4 +212,13 @@ test.each(SINGLE_RATE_CASES)("全商品が $taxRate なら、小計から割引�
     }),
   );
   expect(checked).toHaveLength(PRICES_YEN.length ** 2 * coupons.length);
+});
+
+test("おかしな商品が複数あるときは、税率に関係なくかごの先頭に近い商品のエラーになる", () => {
+  const items: CartItem[] = [
+    { name: "米", unitPriceYen: 1000, quantity: 0, taxRate: "reduced" },
+    { name: "本", unitPriceYen: -1, quantity: 1 },
+  ];
+
+  expect(() => total(items)).toThrow("数量は0より大きくしてください");
 });
