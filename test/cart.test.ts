@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { CartItem } from "../src/cart.js";
-import { subtotal, taxYen, total } from "../src/index.js";
+import { type Coupon, discountYen, subtotal, type TaxRate, taxYen, total } from "../src/index.js";
 
 test("空のかごは小計も税込合計も0円になる", () => {
   expect(subtotal([])).toBe(0);
@@ -175,4 +175,34 @@ test("クーポンを使うとき税率ごとの小計が整数でなければ�
 
   expect(() => total(items, { kind: "fixed", amountYen: 100 }))
     .toThrow("クーポンを使うときは税率ごとの小計を0円以上の整数にしてください");
+});
+
+const SINGLE_RATE_CASES: { taxRate: TaxRate; ratePercent: number }[] = [
+  { taxRate: "standard", ratePercent: 10 },
+  { taxRate: "reduced", ratePercent: 8 },
+];
+
+test.each(SINGLE_RATE_CASES)("全商品が $taxRate なら、小計から割引を引いて $ratePercent% を1回かけた額になる", ({ taxRate, ratePercent }) => {
+  const PRICES_YEN = [0, 1, 99, 120, 199, 219, 1000];
+  const coupons: (Coupon | undefined)[] = [
+    undefined,
+    ...[1, 300, 1000].map((amountYen): Coupon => ({ kind: "fixed", amountYen })),
+    ...[1, 10, 43, 100].map((ratePercent): Coupon => ({ kind: "percent", ratePercent })),
+  ];
+  const carts = PRICES_YEN.flatMap((first) =>
+    PRICES_YEN.map((second): CartItem[] => [
+      { name: "a", unitPriceYen: first, quantity: 1, taxRate },
+      { name: "b", unitPriceYen: second, quantity: 3, taxRate },
+    ]),
+  );
+
+  const checked = carts.flatMap((items) =>
+    coupons.map((coupon) => {
+      const subtotalYen = subtotal(items);
+      const taxableYen = coupon ? subtotalYen - discountYen(subtotalYen, coupon) : subtotalYen;
+      expect(total(items, coupon)).toBe(taxableYen + taxYen(taxableYen, ratePercent));
+      return true;
+    }),
+  );
+  expect(checked).toHaveLength(PRICES_YEN.length ** 2 * coupons.length);
 });
