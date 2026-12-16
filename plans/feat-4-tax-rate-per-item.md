@@ -20,7 +20,7 @@ Issue: #4
    - 税率ごとの小計が 0 以上の整数でないとき、割引額が 0〜小計の整数でないときは例外。
 3. `src/cart.ts`：`subtotalsByTaxRate(items)` を足し、`total(items, coupon?)` を税率ごとの課税対象額と税の合計にする。
    - 入力の確認の順番は今と同じにする：まず `subtotal(items)`、次に `discountYen(小計, coupon)`、その後で按分。
-4. `src/index.ts` から `TaxRate` 型を公開する。
+4. `src/index.ts` から `TaxRate` 型と `CartItem` 型を公開する（README の例のように変数に入れたかごへ型を付けるため）。
 5. README の使い方と「やってみる題材 2」を更新する。
 
 ## 対象外
