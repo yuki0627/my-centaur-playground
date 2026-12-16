@@ -31,7 +31,7 @@ export function subtotal(items: readonly CartItem[]): number {
   return sum;
 }
 
-export function subtotalsByTaxRate(items: readonly CartItem[]): YenByTaxRate {
+function subtotalsByTaxRate(items: readonly CartItem[]): YenByTaxRate {
   const rates = items.map((item) => taxRateOf(item.taxRate));
   const subtotalOf = (rate: TaxRate): number =>
     subtotal(items.filter((_, index) => rates[index] === rate));

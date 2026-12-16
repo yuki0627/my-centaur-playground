@@ -10,7 +10,7 @@ export const TAX_RATE_PERCENT: Readonly<Record<TaxRate, number>> = {
 export type YenByTaxRate = Readonly<Record<TaxRate, number>>;
 
 const isTaxRate = (value: unknown): value is TaxRate =>
-  value === "standard" || value === "reduced";
+  TAX_RATES.some((rate) => rate === value);
 
 /** 商品の税率区分。省略は標準。 */
 export function taxRateOf(value: unknown): TaxRate {
