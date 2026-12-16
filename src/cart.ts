@@ -24,14 +24,14 @@ export function taxYen(subtotalYen: number, ratePercent: number): number {
   return Math.floor((subtotalYen * ratePercent) / 100);
 }
 
-/** 税込合計。クーポンは消費税の前に小計から引く。 */
+/** 税込合計。クーポンは消費税の前に小計から引く。null はクーポンなしと同じ。 */
 export function total(
   items: readonly CartItem[],
   ratePercent: number,
-  coupon?: Coupon,
+  coupon?: Coupon | null,
 ): number {
   const subtotalYen = subtotal(items);
   const taxableYen =
-    coupon === undefined ? subtotalYen : subtotalYen - discountYen(subtotalYen, coupon);
+    coupon == null ? subtotalYen : subtotalYen - discountYen(subtotalYen, coupon);
   return taxableYen + taxYen(taxableYen, ratePercent);
 }

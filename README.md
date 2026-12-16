@@ -9,6 +9,8 @@ total(items, 10, { kind: "fixed", amountYen: 300 }); // 300 円引き
 total(items, 10, { kind: "percent", ratePercent: 10 }); // 10% 引き（1 円未満は切り捨て）
 ```
 
+定額は 1 円以上の整数、定率は 1〜100 の整数で指定します。クーポンを使うときは小計が整数（円）でなければなりません。範囲の外の値はエラーになります。
+
 ```sh
 npm run lint
 npm run typecheck

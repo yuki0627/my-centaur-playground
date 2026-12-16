@@ -17,6 +17,9 @@ function rawDiscountYen(subtotalYen: number, coupon: Coupon): number {
     }
     return coupon.amountYen;
   }
+  if (coupon.kind !== "percent") {
+    throw new Error("クーポンの種類は fixed か percent にしてください");
+  }
   const { ratePercent } = coupon;
   // 整数に限るのは、小数の率だと浮動小数の誤差で切り捨てが1円ずれうるため
   if (!Number.isInteger(ratePercent) || ratePercent < 1 || ratePercent > 100) {

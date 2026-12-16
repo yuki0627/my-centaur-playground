@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { discountYen } from "../src/coupon.js";
+import { type Coupon, discountYen } from "../src/index.js";
 
 test("定額クーポンは額面どおりに割り引く", () => {
   expect(discountYen(1000, { kind: "fixed", amountYen: 300 })).toBe(300);
@@ -53,4 +53,11 @@ test.each([0, 101, -10, 12.5, Number.NaN])(
 test.each([-1, 10.5, Number.NaN])("小計が %s ならエラーになる", (subtotalYen) => {
   expect(() => discountYen(subtotalYen, { kind: "fixed", amountYen: 100 }))
     .toThrow("小計は0円以上の整数にしてください");
+});
+
+test("種類が fixed でも percent でもないクーポンはエラーになる", () => {
+  const typo = { kind: "fixd", amountYen: 300 } as unknown as Coupon;
+
+  expect(() => discountYen(1000, typo))
+    .toThrow("クーポンの種類は fixed か percent にしてください");
 });

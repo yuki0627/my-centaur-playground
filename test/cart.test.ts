@@ -48,9 +48,10 @@ test("単価が負の商品はエラーになる", () => {
 });
 
 test("定率クーポンは消費税の前に小計から引く", () => {
-  const items = [{ name: "本", unitPriceYen: 1000, quantity: 1 }];
+  const items = [{ name: "ノート", unitPriceYen: 199, quantity: 1 }];
 
-  expect(total(items, 10, { kind: "percent", ratePercent: 10 })).toBe(990);
+  // 税の前に割引：199 - 19 = 180、税 18 → 198（税の後に割引だと 218 - 21 = 197）
+  expect(total(items, 10, { kind: "percent", ratePercent: 10 })).toBe(198);
 });
 
 test("定額クーポンは消費税の前に小計から引く", () => {
@@ -84,4 +85,10 @@ test("クーポンを渡さないときは割引の確認を通らず、これ�
   const items = [{ name: "量り売り", unitPriceYen: 99.5, quantity: 1 }];
 
   expect(total(items, 10)).toBe(108.5);
+});
+
+test("クーポンに null を渡すとクーポンなしと同じに計算する", () => {
+  const items = [{ name: "本", unitPriceYen: 1000, quantity: 1 }];
+
+  expect(total(items, 10, null)).toBe(total(items, 10));
 });
