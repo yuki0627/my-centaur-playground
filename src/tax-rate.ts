@@ -9,6 +9,8 @@ export const TAX_RATE_PERCENT: Readonly<Record<TaxRate, number>> = {
 
 export type YenByTaxRate = Readonly<Record<TaxRate, number>>;
 
+export const ZERO_YEN_BY_TAX_RATE: YenByTaxRate = { standard: 0, reduced: 0 };
+
 const isTaxRate = (value: unknown): value is TaxRate =>
   TAX_RATES.some((rate) => rate === value);
 

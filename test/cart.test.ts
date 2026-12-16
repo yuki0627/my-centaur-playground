@@ -148,13 +148,13 @@ test("税率が混ざったかごでは割引額を税率ごとの小計の比�
 
 test("按分した軽減側の1円未満は切り捨て、残りを標準側から引く", () => {
   const items: CartItem[] = [
-    { name: "本", unitPriceYen: 200, quantity: 1 },
-    { name: "米", unitPriceYen: 100, quantity: 1, taxRate: "reduced" },
+    { name: "本", unitPriceYen: 500, quantity: 1 },
+    { name: "米", unitPriceYen: 300, quantity: 1, taxRate: "reduced" },
   ];
 
-  // 軽減側 33、標準側 67 → 133 と 67、税 13 + 5
-  // 軽減側を切り上げて 34 にすると 66 と 66、税 6 + 5 で 211 になる
-  expect(total(items, { kind: "fixed", amountYen: 100 })).toBe(218);
+  // 軽減側 37.5 → 37、標準側 63 → 437 と 263、税 43 + 21
+  // 軽減側を切り上げて 38 にすると 438 と 262、税 43 + 20 で 763 になる
+  expect(total(items, { kind: "fixed", amountYen: 100 })).toBe(764);
 });
 
 test("税率が混ざったかごでも定率クーポンは小計全体に率をかける", () => {

@@ -6,6 +6,7 @@ import {
   TAX_RATES,
   taxRateOf,
   type YenByTaxRate,
+  ZERO_YEN_BY_TAX_RATE,
 } from "./tax-rate.js";
 
 export type CartItem = {
@@ -14,8 +15,6 @@ export type CartItem = {
   quantity: number;
   taxRate?: TaxRate;
 };
-
-const NO_DISCOUNT: YenByTaxRate = { standard: 0, reduced: 0 };
 
 export function subtotal(items: readonly CartItem[]): number {
   let sum = 0;
@@ -51,13 +50,16 @@ export function total(items: readonly CartItem[], coupon?: Coupon | null): numbe
   const subtotalsYen = subtotalsByTaxRate(items);
   const discountsYen =
     coupon == null
-      ? NO_DISCOUNT
+      ? ZERO_YEN_BY_TAX_RATE
       : allocateDiscountYen(discountYen(subtotalYen, coupon), subtotalsYen);
-  const taxablesYen = TAX_RATES.map((rate) => subtotalsYen[rate] - discountsYen[rate]);
-  const taxesYen = TAX_RATES.map((rate, index) =>
-    taxYen(taxablesYen[index], TAX_RATE_PERCENT[rate]),
+  const perRate = TAX_RATES.map((rate) => {
+    const taxableYen = subtotalsYen[rate] - discountsYen[rate];
+    return { taxableYen, rateTaxYen: taxYen(taxableYen, TAX_RATE_PERCENT[rate]) };
+  });
+  return (
+    sumYen(perRate.map(({ taxableYen }) => taxableYen)) +
+    sumYen(perRate.map(({ rateTaxYen }) => rateTaxYen))
   );
-  return sumYen(taxablesYen) + sumYen(taxesYen);
 }
 
 function sumYen(amountsYen: readonly number[]): number {

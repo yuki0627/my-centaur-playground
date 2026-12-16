@@ -1,4 +1,4 @@
-import type { YenByTaxRate } from "./tax-rate.js";
+import { type YenByTaxRate, ZERO_YEN_BY_TAX_RATE } from "./tax-rate.js";
 
 const isWholeYen = (value: number): boolean => Number.isInteger(value) && value >= 0;
 
@@ -16,7 +16,7 @@ export function allocateDiscountYen(
     throw new Error("割引額は0円以上、小計以下の整数にしてください");
   }
   if (subtotalYen === 0) {
-    return { standard: 0, reduced: 0 };
+    return ZERO_YEN_BY_TAX_RATE;
   }
   const reducedShareYen = Math.floor((discountYen * reduced) / subtotalYen);
   return { standard: discountYen - reducedShareYen, reduced: reducedShareYen };
