@@ -60,6 +60,11 @@ test("単価が負の商品はエラーになる", () => {
     .toThrow("単価は0円以上にしてください");
 });
 
+test("1つの商品で数量も単価もおかしいときは、数量のエラーになる", () => {
+  expect(() => subtotal([{ name: "りんご", unitPriceYen: -1, quantity: 100 }]))
+    .toThrow(QUANTITY_ERROR);
+});
+
 test("定率クーポンは消費税の前に小計から引く", () => {
   const items = [{ name: "ノート", unitPriceYen: 199, quantity: 1 }];
 
